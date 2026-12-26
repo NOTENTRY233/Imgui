@@ -68,12 +68,17 @@ jobs:
           set -euo pipefail
           BIN="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
           SO=mod/natives/libimgui-java64.so
-          "$BIN/llvm-readelf" -h "$SO" | grep -q AArch64
+          # Save tool output to files first: piping into grep -q makes LLVM tools exit 74.
+          "$BIN/llvm-readelf" -h "$SO" > header.txt
+          "$BIN/llvm-readelf" -d "$SO" > dynamic.txt
           "$BIN/llvm-nm" -D --defined-only "$SO" > symbols.txt
+          cat header.txt
+          grep NEEDED dynamic.txt
+          grep -q AArch64 header.txt
           grep -q 'Java_imgui_ImGui_nInitJni' symbols.txt
           grep -qi 'Java_imgui_extension_imguizmo' symbols.txt
-          "$BIN/llvm-readelf" -d "$SO" | grep NEEDED
-          ! "$BIN/llvm-readelf" -d "$SO" | grep -q 'libc++_shared'
+          if grep -q 'libc++_shared' dynamic.txt; then echo "Unexpected libc++_shared dependency"; exit 1; fi
+          echo "Native library checks passed"
 
       - name: Write the Fabric helper mod
         run: |
