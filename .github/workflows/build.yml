@@ -56,7 +56,7 @@ jobs:
           i=0
           while read -r src; do
             i=$((i+1))
-            $CXX -c -O2 -fPIC -std=c++17 $DEFS $INC "$src" -o "$GITHUB_WORKSPACE/obj/$i.o"
+            $CXX -c -O2 -fPIC -std=c++17 -DJNI_VERSION_1_8=0x00010008 $DEFS $INC "$src" -o "$GITHUB_WORKSPACE/obj/$i.o"
           done < <(find "$JNI" -name '*.cpp' ! -iname '*freetype*' ! -path '*target*')
 
           $CXX -shared -static-libstdc++ -Wl,--no-undefined -Wl,-z,max-page-size=16384 \
